@@ -1,0 +1,15 @@
+@inherits CartPageBase
+@if (Photos.Count > 0)
+{
+    <section>
+        <h2>THE LOOKBOOK</h2>
+        <div class="looks">
+            @foreach (var u in Photos) { <div class="look"><img src="@u" alt="Yiki Yiki Gang lookbook" loading="lazy" /></div> }
+        </div>
+    </section>
+}
+@code {
+    private List<string> Photos => Enumerable.Range(1, 6)
+        .Select(i => Catalog.Banners.GetValueOrDefault("look." + i))
+        .Where(x => !string.IsNullOrEmpty(x)).Select(x => x!).ToList();
+}

@@ -1,0 +1,74 @@
+@inherits CartPageBase
+@using Microsoft.AspNetCore.Components.Forms
+
+<h3>MUSIC - THEME SONG</h3>
+<p class="note">Upload your MP3 and set a price. Tip: to sell the full song, upload a 30 to 60 second preview here, and send the full MP3 on WhatsApp after payment.</p>
+@if (msg != "") { <div class="err">@msg</div> }
+@if (busy) { <p class="note">Uploading, please wait...</p> }
+<div class="form" style="max-width:640px">
+    <label>Song title<input class="field" value="@Song.Title" @onchange='e => Set("set.song.title", e.Value?.ToString())' /></label>
+    <label>Description<textarea class="field" rows="3" value="@Song.Desc" @onchange='e => Set("set.song.desc", e.Value?.ToString())'></textarea></label>
+    <label>Price in MK (0 = listen only, no buy button)<input class="field" type="number" min="0" value="@Song.Price" @onchange='e => Set("set.song.price", e.Value?.ToString())' /></label>
+</div>
+<div class="slot">
+    <div class="thumb"><span>@(Song.Has ? "MP3 ready" : "No MP3")</span></div>
+    <div class="lbl">Song file (MP3, up to 25 MB)</div>
+    <label class="btn up">UPLOAD MP3<InputFile OnChange="UploadAudio" accept=".mp3,audio/mpeg" style="display:none" /></label>
+    @if (Song.Has) { <button class="btn" @onclick="RemoveAudio">REMOVE</button> }
+</div>
+@if (Song.Has) { <audio controls src="@Song.Audio" style="width:100%;max-width:560px;margin:8px 0"></audio> }
+<div class="slot">
+    <div class="thumb">@if (Song.Cover != "") { <img src="@Song.Cover" alt="" /> } else { <span>No cover</span> }</div>
+    <div class="lbl">Cover art (square photo)</div>
+    <label class="btn up">UPLOAD COVER<InputFile OnChange="UploadCover" accept="image/*" style="display:none" /></label>
+    @if (Song.Cover != "") { <button class="btn" @onclick="RemoveCover">REMOVE</button> }
+</div>
+
+@code {
+    private string msg = "";
+    private bool busy;
+
+    private async Task Set(string key, string? v) { Catalog.Banners[key] = (v ?? "").Trim(); await Sync(); }
+
+    private async Task Sync()
+    {
+        Catalog.All.RemoveAll(x => x.Id == Song.SongId);
+        if (Song.Has && Song.Price > 0)
+        {
+            if (!Catalog.Categories.Contains("Music")) Catalog.Categories.Add("Music");
+            Catalog.All.Add(new Product(Song.SongId, Song.Title + " (MP3 song)", "Music", Song.Price, "\U0001F3B5", "NEW", Song.Cover == "" ? null : Song.Cover));
+        }
+        if (!Catalog.All.Any(x => x.Category == "Music")) Catalog.Categories.Remove("Music");
+        await Store.SaveAsync();
+    }
+
+    private async Task UploadAudio(InputFileChangeEventArgs e)
+    {
+        msg = ""; busy = true;
+        try
+        {
+            using var s = e.File.OpenReadStream(25_000_000);
+            Catalog.Banners["set.song.audio"] = await Store.UploadAudioAsync(s);
+            await Sync();
+        }
+        catch { msg = "Could not upload the MP3. Use an MP3 under 25 MB and check you are logged in and the server is running."; }
+        busy = false;
+    }
+    private async Task RemoveAudio() { Catalog.Banners.Remove("set.song.audio"); await Sync(); }
+
+    private async Task UploadCover(InputFileChangeEventArgs e)
+    {
+        msg = "";
+        try
+        {
+            var f = await e.File.RequestImageFileAsync("image/jpeg", 1000, 1000);
+            using var s = f.OpenReadStream(3_000_000);
+            using var ms = new MemoryStream();
+            await s.CopyToAsync(ms);
+            Catalog.Banners["set.song.cover"] = await Store.UploadAsync(ms.ToArray());
+            await Sync();
+        }
+        catch { msg = "Could not upload the cover photo."; }
+    }
+    private async Task RemoveCover() { Catalog.Banners.Remove("set.song.cover"); await Sync(); }
+}

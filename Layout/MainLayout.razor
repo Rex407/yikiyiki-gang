@@ -1,0 +1,63 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject CartService Cart
+@inject StoreService Store
+@inject NavigationManager Nav
+
+@if (Social.Announcement != "") { <div class="announce">@Social.Announcement</div> }
+<header>
+    <a href="" class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="#f2a900"><path d="M3 18l-1-11 5 4 5-7 5 7 5-4-1 11z"/></svg>Y<span>YG</span></a>
+    <nav>
+        <NavLink href="" Match="NavLinkMatch.All">HOME</NavLink>
+        <NavLink href="shop">SHOP</NavLink>
+        <NavLink href="about">ABOUT</NavLink>
+        <NavLink href="music">MUSIC</NavLink>
+        <NavLink href="contact">CONTACT</NavLink>
+        <NavLink class="cartbtn" href="cart">CART<b>@Cart.Count</b></NavLink>
+    </nav>
+</header>
+<main>
+    @if (BannerUrl is not null)
+    {
+        <div class="banner @BannerClass">
+            @if (PhotoStyle.Contain(PageKey)) { <img class="bg" src="@BannerUrl" alt="" /> }
+            <img class="fg" src="@BannerUrl" alt="" />
+        </div>
+    }
+    @Body
+</main>
+<footer>
+    <span>&copy; 2026 YIKI YIKI GANG</span>
+    <span class="social">@foreach (var l in Social.Links) { <a href="@l.Url" target="_blank" rel="noopener">@l.Name</a> }</span>
+    <span>LOYALTY. RESPECT. HUSTLE. FAMILY.</span>
+</footer>
+<a class="wa" href="@WaLink" target="_blank" rel="noopener" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
+    <svg viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>
+</a>
+
+@code {
+    private string WaLink => "https://wa.me/" + ShopInfo.WhatsApp + "?text=" + Uri.EscapeDataString("Hello Yiki Yiki Gang, I have a question.");
+
+    private string PageKey
+    {
+        get
+        {
+            var p = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Trim('/').ToLower();
+            return p == "" ? "home" : p;
+        }
+    }
+    private string BannerClass => PhotoStyle.Css(PageKey);
+    private string? BannerUrl => Catalog.Banners.TryGetValue(PageKey, out var u) ? u : null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Cart.Changed += Refresh;
+        Store.Changed += Refresh;
+        Nav.LocationChanged += OnLocation;
+        await Store.InitAsync();
+        await Cart.InitAsync();
+    }
+    private void OnLocation(object? s, LocationChangedEventArgs e) => InvokeAsync(StateHasChanged);
+    private void Refresh() => InvokeAsync(StateHasChanged);
+    public void Dispose() { Cart.Changed -= Refresh; Store.Changed -= Refresh; Nav.LocationChanged -= OnLocation; }
+}

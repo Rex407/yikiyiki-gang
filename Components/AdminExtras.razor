@@ -1,0 +1,65 @@
+@inherits CartPageBase
+@using Microsoft.AspNetCore.Components.Forms
+
+<h3>ANNOUNCEMENT BAR</h3>
+<div class="arow" style="max-width:760px">
+    <input class="field" value="@Social.Announcement" @onchange='e => SetAnnounce(e.Value?.ToString())' />
+</div>
+<p class="note">Shown at the very top of every page. Clear the text to hide the bar.</p>
+@if (msg != "") { <div class="err">@msg</div> }
+
+<h3>CATEGORY PHOTOS</h3>
+@foreach (var c in Catalog.Categories.ToList())
+{
+    var key = "cat." + c;
+    <div class="slot">
+        <div class="thumb">@if (Catalog.Banners.TryGetValue(key, out var u)) { <img src="@u" alt="" /> } else { <span>No photo</span> }</div>
+        <div class="lbl">@c</div>
+        <label class="btn up">UPLOAD<InputFile OnChange="e => Upload(key, e, 800, 1000)" accept="image/*" style="display:none" /></label>
+        @if (Catalog.Banners.ContainsKey(key)) { <button class="btn" @onclick="() => Remove(key)">REMOVE</button> }
+    </div>
+}
+
+<h3>LOOKBOOK PHOTOS</h3>
+@for (var i = 1; i <= 6; i++)
+{
+    var key = "look." + i;
+    var n = i;
+    <div class="slot">
+        <div class="thumb">@if (Catalog.Banners.TryGetValue(key, out var u)) { <img src="@u" alt="" /> } else { <span>No photo</span> }</div>
+        <div class="lbl">Lookbook photo @n @(n == 1 ? "(shown large)" : "")</div>
+        <label class="btn up">UPLOAD<InputFile OnChange="e => Upload(key, e, 1000, 1000)" accept="image/*" style="display:none" /></label>
+        @if (Catalog.Banners.ContainsKey(key)) { <button class="btn" @onclick="() => Remove(key)">REMOVE</button> }
+    </div>
+}
+
+@code {
+    private string msg = "";
+
+    private async Task SetAnnounce(string? v)
+    {
+        Catalog.Banners["set.announce"] = (v ?? "").Trim();
+        await Store.SaveAsync();
+    }
+
+    private async Task Upload(string key, InputFileChangeEventArgs e, int w, int h)
+    {
+        msg = "";
+        try
+        {
+            var f = await e.File.RequestImageFileAsync("image/jpeg", w, h);
+            using var s = f.OpenReadStream(3_000_000);
+            using var ms = new MemoryStream();
+            await s.CopyToAsync(ms);
+            Catalog.Banners[key] = await Store.UploadAsync(ms.ToArray());
+            await Store.SaveAsync();
+        }
+        catch { msg = "Could not upload the photo. Check you are logged in and the server is running."; }
+    }
+
+    private async Task Remove(string key)
+    {
+        Catalog.Banners.Remove(key);
+        await Store.SaveAsync();
+    }
+}

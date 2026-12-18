@@ -1,0 +1,16 @@
+@inherits CartPageBase
+@if (Song.Has)
+{
+    <section>
+        <h2>THE THEME SONG</h2>
+        <a class="teaser" href="music">
+            <div class="tcover">@if (Song.Cover != "") { <img src="@Song.Cover" alt="" /> } else { <span>&#127925;</span> }</div>
+            <div>
+                <div class="tt">@Song.Title.ToUpper()</div>
+                <div class="by">YIKI YIKI GANG</div>
+                <p class="mdesc">@Song.Desc</p>
+                <span class="btn solid">LISTEN NOW &rarr;</span>
+            </div>
+        </a>
+    </section>
+}

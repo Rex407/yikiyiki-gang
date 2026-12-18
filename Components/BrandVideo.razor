@@ -1,0 +1,39 @@
+@inherits CartPageBase
+@if (Url != "")
+{
+    <section>
+        <h2>WATCH THE GANG</h2>
+        <div class="vid">
+            @if (YouTubeId(Url) is { } id)
+            {
+                <iframe src="@("https://www.youtube-nocookie.com/embed/" + id)" title="Yiki Yiki Gang video" loading="lazy" allowfullscreen></iframe>
+            }
+            else
+            {
+                <video src="@Url" controls muted playsinline preload="metadata"></video>
+            }
+        </div>
+    </section>
+}
+@code {
+    private string Url => Extras.VideoUrl;
+
+    private static string? YouTubeId(string url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var u)) return null;
+        var host = u.Host.Replace("www.", "");
+        string? id = null;
+        if (host == "youtu.be") id = u.AbsolutePath.Trim('/');
+        else if (host.EndsWith("youtube.com"))
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(u.Query, @"[?&]v=([\w-]+)");
+            if (m.Success) id = m.Groups[1].Value;
+            else
+            {
+                var parts = u.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length >= 2 && (parts[0] == "shorts" || parts[0] == "embed" || parts[0] == "live")) id = parts[1];
+            }
+        }
+        return id is not null && System.Text.RegularExpressions.Regex.IsMatch(id, @"^[\w-]{6,20}$") ? id : null;
+    }
+}

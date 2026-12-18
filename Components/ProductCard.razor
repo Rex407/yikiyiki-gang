@@ -1,0 +1,23 @@
+@inject CartService Cart
+<div class="card">
+    <div class="img">
+        @if (Item.Image is not null) { <img src="@Item.Image" alt="@Item.Name" /> } else { @Item.Emoji }
+        @if (Item.Tag is not null) { <i>@Item.Tag</i> }
+    </div>
+    <div class="info">
+        <div class="name">@Item.Name</div>
+        <div class="price">@Item.Price.Mk()</div>
+        <button class="btn" @onclick="Add">@(added ? "ADDED!" : "ADD TO CART")</button>
+    </div>
+</div>
+@code {
+    [Parameter, EditorRequired] public Product Item { get; set; } = default!;
+    private bool added;
+    private async Task Add()
+    {
+        await Cart.AddAsync(Item.Id);
+        added = true;
+        await Task.Delay(1200);
+        added = false;
+    }
+}

@@ -1,0 +1,42 @@
+@page "/cart"
+@inherits CartPageBase
+<PageTitle>Cart - YIKI YIKI GANG</PageTitle>
+
+<section class="page">
+    <h2>YOUR CART</h2>
+    @if (Cart.Lines.Count == 0)
+    {
+        <p class="empty">Your cart is empty.</p>
+        <a class="btn" href="shop">GO TO SHOP</a>
+    }
+    else
+    {
+        <div class="twocol">
+            <div>
+                @foreach (var line in Cart.Lines)
+                {
+                    var p = Catalog.Find(line.Key);
+                    if (p is null) continue;
+                    <div class="it">
+                        <div class="t">@p.Emoji</div>
+                        <div>
+                            <div class="n">@p.Name</div>
+                            <div class="p">@p.Price.Mk()</div>
+                            <button class="rm" @onclick="() => Cart.RemoveAsync(p.Id)">Remove</button>
+                        </div>
+                        <div class="qty">
+                            <button @onclick="() => Cart.DecAsync(p.Id)" aria-label="Decrease">-</button>
+                            <span>@line.Value</span>
+                            <button @onclick="() => Cart.IncAsync(p.Id)" aria-label="Increase">+</button>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="summary">
+                <div class="tot"><span>TOTAL</span><span>@Cart.Total.Mk()</span></div>
+                <a class="btn solid" href="checkout">CHECKOUT</a>
+                <p class="note">Pay with Airtel Money or TNM Mpamba.</p>
+            </div>
+        </div>
+    }
+</section>

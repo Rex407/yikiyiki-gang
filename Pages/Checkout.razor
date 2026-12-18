@@ -1,0 +1,80 @@
+@page "/checkout"
+@inherits CartPageBase
+@inject NavigationManager Nav
+<PageTitle>Checkout - YIKI YIKI GANG</PageTitle>
+
+<section class="page">
+    <h2>CHECKOUT</h2>
+    @if (Cart.Lines.Count == 0)
+    {
+        <p class="empty">Your cart is empty.</p>
+        <a class="btn" href="shop">GO TO SHOP</a>
+    }
+    else
+    {
+        <div class="twocol">
+            <div class="form">
+                <label>Full name<input class="field" @bind="name" @bind:event="oninput" /></label>
+                @if (!AllDigital) { <label>Delivery address or town<input class="field" @bind="address" @bind:event="oninput" /></label> }
+
+                <div class="lbl">Pay with</div>
+                <div class="methods">
+                    <button class="method @(method == Airtel ? "on" : "")" @onclick="() => method = Airtel">AIRTEL MONEY</button>
+                    <button class="method @(method == Mpamba ? "on" : "")" @onclick="() => method = Mpamba">TNM MPAMBA</button>
+                </div>
+
+                @if (method != "")
+                {
+                    <label>@method number<input class="field" type="tel" placeholder="@(method == Airtel ? "099 123 4567" : "088 123 4567")" @bind="phone" @bind:event="oninput" /></label>
+                }
+                @if (error != "") { <div class="err">@error</div> }
+                <button class="btn solid" @onclick="Place">PLACE ORDER</button>
+            </div>
+
+            <div class="summary">
+                @foreach (var line in Cart.Lines)
+                {
+                    var p = Catalog.Find(line.Key);
+                    if (p is null) continue;
+                    <div class="sl"><span>@line.Value x @p.Name</span><span>@((p.Price * line.Value).Mk())</span></div>
+                }
+                <div class="tot"><span>TOTAL</span><span>@Cart.Total.Mk()</span></div>
+                <p class="note">After placing the order you will get the number to send your payment to.</p>
+            </div>
+        </div>
+    }
+</section>
+
+@code {
+    private const string Airtel = "Airtel Money", Mpamba = "TNM Mpamba";
+    private string name = "", address = "", phone = "", method = "", error = "";
+    private bool AllDigital => Cart.Lines.Count > 0 && Cart.Lines.Keys.All(id => Catalog.Find(id)?.Category == "Music");
+
+    private static string? Local(string raw)
+    {
+        var d = new string(raw.Where(char.IsDigit).ToArray());
+        if (d.StartsWith("265")) d = d[3..]; else if (d.StartsWith("0")) d = d[1..];
+        return d.Length == 9 ? d : null;
+    }
+
+    private void Place()
+    {
+        error = "";
+        if (name.Trim().Length < 2) { error = "Please enter your name."; return; }
+        if (!AllDigital && address.Trim().Length < 2) { error = "Please enter your delivery address or town."; return; }
+        if (method == "") { error = "Please choose Airtel Money or TNM Mpamba."; return; }
+
+        var local = Local(phone);
+        var ok = local is not null && (method == Airtel ? local.StartsWith("99") || local.StartsWith("98")
+                                                         : local.StartsWith("88") || local.StartsWith("89"));
+        if (!ok) { error = $"That does not look like a valid {method} number."; return; }
+
+        var lines = Cart.Lines.Select(l => (p: Catalog.Find(l.Key), q: l.Value)).Where(x => x.p is not null)
+            .Select(x => new OrderLine(x.p!.Name, x.q, x.p.Price)).ToList();
+
+        Cart.LastOrder = new Order("YYG-" + Random.Shared.Next(100000, 999999), name.Trim(), "0" + local,
+                                   AllDigital ? "Digital download (sent on WhatsApp)" : address.Trim(), method, Cart.Total, lines);
+        _ = Cart.ClearAsync();
+        Nav.NavigateTo("confirmation");
+    }
+}

@@ -1,0 +1,65 @@
+@page "/shop"
+@inherits CartPageBase
+<PageTitle>Shop - YIKI YIKI GANG</PageTitle>
+
+<section class="page">
+    <h2>THE COLLECTION</h2>
+    <div class="shopbar">
+        <span>PAY WITH AIRTEL MONEY OR TNM MPAMBA</span>
+        <span>ORDER HELP ON WHATSAPP</span>
+        <SizeGuide />
+    </div>
+    <div class="tools">
+        <div class="chips">
+            @foreach (var c in new[] { "All" }.Concat(Catalog.Categories))
+            {
+                <button class="chip @(c == cat ? "on" : "")" @onclick="() => cat = c">@c.ToUpper()</button>
+            }
+        </div>
+        <div class="chips">
+            <input class="search" type="search" placeholder="Search products..." aria-label="Search products" @bind="query" @bind:event="oninput" />
+            <select class="search" aria-label="Sort" @bind="sort">
+                <option value="featured">Sort: Featured</option>
+                <option value="low">Price: low to high</option>
+                <option value="high">Price: high to low</option>
+                <option value="name">Name: A to Z</option>
+            </select>
+        </div>
+    </div>
+    <p class="note">@Filtered.Count() products</p>
+    <div class="grid">
+        @foreach (var p in Filtered) { <ProductCard Item="p" /> }
+    </div>
+    @if (!Filtered.Any()) { <div class="empty">No products match your search.</div> }
+    <div class="cta">
+        <span>Cannot find your size, or want something special?</span>
+        <a class="btn solid" href="@Help" target="_blank" rel="noopener">CHAT ON WHATSAPP</a>
+    </div>
+</section>
+
+@code {
+    [SupplyParameterFromQuery(Name = "cat")] public string? CatQuery { get; set; }
+    private string cat = "All", query = "", sort = "featured";
+    private string Help => "https://wa.me/" + ShopInfo.WhatsApp + "?text=" + Uri.EscapeDataString("Hello Yiki Yiki Gang, I need help choosing an item.");
+
+    protected override void OnParametersSet()
+    {
+        if (!string.IsNullOrEmpty(CatQuery)) cat = CatQuery;
+    }
+
+    private IEnumerable<Product> Filtered
+    {
+        get
+        {
+            var q = Catalog.All.Where(p => (cat == "All" || p.Category == cat) &&
+                p.Name.Contains(query.Trim(), StringComparison.OrdinalIgnoreCase));
+            return sort switch
+            {
+                "low" => q.OrderBy(p => p.Price),
+                "high" => q.OrderByDescending(p => p.Price),
+                "name" => q.OrderBy(p => p.Name),
+                _ => q
+            };
+        }
+    }
+}

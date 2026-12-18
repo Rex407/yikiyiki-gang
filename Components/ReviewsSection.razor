@@ -1,0 +1,14 @@
+@inherits CartPageBase
+@{ var list = Extras.Reviews; }
+@if (list.Count > 0)
+{
+    <section>
+        <h2>WHAT THE GANG SAYS</h2>
+        <div class="revs">
+            @foreach (var r in list)
+            {
+                <div class="rev"><p>@r.Text</p><b>@r.Name.ToUpper()</b></div>
+            }
+        </div>
+    </section>
+}

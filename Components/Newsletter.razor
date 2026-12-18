@@ -1,0 +1,18 @@
+<section class="nl">
+    <h2>JOIN THE GANG</h2>
+    <p>Drops, events and family-only offers. First to know, always.</p>
+    <div class="row">
+        <input type="email" placeholder="Your email address" aria-label="Email address" @bind="email" @bind:event="oninput" />
+        <button class="btn" @onclick="Subscribe">SUBSCRIBE</button>
+    </div>
+    <div class="nlmsg">@message</div>
+</section>
+@code {
+    private string email = "", message = "";
+    private void Subscribe()
+    {
+        if (new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(email.Trim()))
+        { message = "Welcome to the family. You are on the list."; email = ""; }
+        else message = "Please enter a valid email address.";
+    }
+}

@@ -1,0 +1,25 @@
+@inject StoreService Store
+@if (Catalog.Banners.ContainsKey(Key))
+{
+    <div class="pctl">
+        <select class="field" value="@PhotoStyle.Fit(Key)" @onchange='e => Set("fit", e.Value?.ToString())'>
+            <option value="contain">Show the whole photo</option>
+            <option value="cover">Fill the space (crops the edges)</option>
+        </select>
+        <select class="field" value="@Pos" @onchange='e => Set("pos", e.Value?.ToString())'>
+            <option value="top">Focus on the top</option>
+            <option value="center">Focus on the middle</option>
+            <option value="bottom">Focus on the bottom</option>
+        </select>
+    </div>
+}
+@code {
+    [Parameter] public string Key { get; set; } = "";
+    private string Pos => Catalog.Banners.GetValueOrDefault(Key + ".pos", "center");
+    private async Task Set(string name, string? v)
+    {
+        if (v is null) return;
+        Catalog.Banners[Key + "." + name] = v;
+        await Store.SaveAsync();
+    }
+}

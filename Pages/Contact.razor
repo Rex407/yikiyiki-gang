@@ -1,0 +1,35 @@
+@page "/contact"
+<PageTitle>Contact - YIKI YIKI GANG</PageTitle>
+
+<section class="page">
+    <h2>CONTACT</h2>
+    <div class="ccards">
+        <a class="cc" href="@("https://wa.me/" + ShopInfo.WhatsApp)" target="_blank" rel="noopener"><b>WHATSAPP</b><span>+@ShopInfo.WhatsApp</span><em>CHAT NOW &rarr;</em></a>
+        <a class="cc" href="mailto:@ShopInfo.Email"><b>EMAIL</b><span>@ShopInfo.Email</span><em>WRITE TO US &rarr;</em></a>
+        @foreach (var l in Social.Links.Where(x => x.Name != "WHATSAPP"))
+        {
+            <a class="cc" href="@l.Url" target="_blank" rel="noopener"><b>@l.Name</b><span>Follow the gang</span><em>OPEN &rarr;</em></a>
+        }
+    </div>
+
+    <h2 style="margin-top:56px">HOW TO ORDER</h2>
+    <div class="steps">
+        <div><b>1</b><span>CHOOSE</span><p>Pick your pieces in the shop and add them to your cart.</p></div>
+        <div><b>2</b><span>PAY</span><p>Pay with Airtel Money or TNM Mpamba using the number we show you.</p></div>
+        <div><b>3</b><span>CONFIRM</span><p>Send your order on WhatsApp and we take it from there.</p></div>
+    </div>
+
+    <h2 style="margin-top:56px">SEND US A MESSAGE</h2>
+    <div class="form" style="max-width:560px">
+        <label>Your name<input class="field" @bind="name" @bind:event="oninput" /></label>
+        <label>Message<textarea class="field" rows="5" @bind="message" @bind:event="oninput"></textarea></label>
+        <a class="btn solid" href="@Link" target="_blank" rel="noopener" style="text-align:center">SEND ON WHATSAPP</a>
+    </div>
+</section>
+<Newsletter />
+
+@code {
+    private string name = "", message = "";
+    private string Link => "https://wa.me/" + ShopInfo.WhatsApp + "?text=" +
+        Uri.EscapeDataString($"Hello Yiki Yiki Gang, I am {(name.Trim() == "" ? "a customer" : name.Trim())}. {message}");
+}

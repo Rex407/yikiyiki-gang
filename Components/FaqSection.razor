@@ -1,0 +1,15 @@
+@inherits CartPageBase
+@{ var list = Extras.Faqs; }
+@if (list.Count > 0)
+{
+    <section>
+        <h2>QUESTIONS</h2>
+        <div class="faq">
+            @foreach (var f in list)
+            {
+                <details><summary>@f.Q</summary><p>@f.A</p></details>
+            }
+        </div>
+        <p style="margin-top:26px"><SizeGuide /></p>
+    </section>
+}

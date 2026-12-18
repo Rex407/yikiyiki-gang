@@ -1,0 +1,36 @@
+@inject StoreService Store
+@implements IDisposable
+@if (Extras.CountdownOn)
+{
+    <section class="drop">
+        <h2>@Extras.CountdownTitle</h2>
+        @if (left > TimeSpan.Zero)
+        {
+            <div class="cd">
+                <div><b>@left.Days</b><span>DAYS</span></div>
+                <div><b>@left.Hours.ToString("00")</b><span>HOURS</span></div>
+                <div><b>@left.Minutes.ToString("00")</b><span>MINUTES</span></div>
+                <div><b>@left.Seconds.ToString("00")</b><span>SECONDS</span></div>
+            </div>
+        }
+        else
+        {
+            <p class="lead" style="margin:0 auto 26px">THE DROP IS LIVE.</p>
+        }
+        <a class="btn solid" href="shop">SHOP THE GANG</a>
+    </section>
+}
+@code {
+    private System.Threading.Timer? timer;
+    private TimeSpan left;
+
+    protected override void OnInitialized()
+    {
+        Tick();
+        Store.Changed += Refresh;
+        timer = new System.Threading.Timer(_ => Refresh(), null, 1000, 1000);
+    }
+    private void Tick() => left = Extras.DropDate - DateTime.Now;
+    private void Refresh() { Tick(); InvokeAsync(StateHasChanged); }
+    public void Dispose() { timer?.Dispose(); Store.Changed -= Refresh; }
+}

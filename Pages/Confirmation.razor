@@ -1,0 +1,38 @@
+@page "/confirmation"
+@inject CartService Cart
+<PageTitle>Order - YIKI YIKI GANG</PageTitle>
+
+<section class="page">
+    @if (Cart.LastOrder is not { } o)
+    {
+        <h2>ORDER</h2>
+        <p class="empty">No recent order found.</p>
+        <a class="btn" href="shop">GO TO SHOP</a>
+    }
+    else
+    {
+        <h2>ORDER @o.Ref</h2>
+        <p class="lead">Thank you, @o.Name. Complete your payment to confirm the order.</p>
+        <div class="summary payhow">
+            <div class="lbl">PAY WITH @o.Method.ToUpper()</div>
+            <p>Send <b class="gold">@o.Total.Mk()</b> to <b class="gold">@(o.Method == "Airtel Money" ? ShopInfo.Airtel : ShopInfo.Mpamba)</b> from your @o.Method menu.</p>
+            <p>Use <b class="gold">@o.Ref</b> as the reference. Then tap the button below to send us your order and payment confirmation.</p>
+            <a class="btn solid" href="@WhatsAppLink(o)" target="_blank" rel="noopener">SEND ORDER ON WHATSAPP</a>
+        </div>
+        <div class="summary" style="margin-top:20px">
+            @foreach (var l in o.Lines) { <div class="sl"><span>@l.Qty x @l.Name</span><span>@((l.Price * l.Qty).Mk())</span></div> }
+            <div class="tot"><span>TOTAL</span><span>@o.Total.Mk()</span></div>
+            <p class="note">Delivery: @o.Address | Phone: @o.Phone</p>
+        </div>
+        <p style="margin-top:24px"><a class="btn" href="shop">CONTINUE SHOPPING</a></p>
+    }
+</section>
+
+@code {
+    private static string WhatsAppLink(Order o)
+    {
+        var items = string.Join("\n", o.Lines.Select(l => $"{l.Qty} x {l.Name}"));
+        var text = $"New order {o.Ref}\n{items}\nTotal: {o.Total.Mk()}\nName: {o.Name}\nPhone: {o.Phone}\nDeliver to: {o.Address}\nPaying with: {o.Method}";
+        return $"https://wa.me/{ShopInfo.WhatsApp}?text={Uri.EscapeDataString(text)}";
+    }
+}

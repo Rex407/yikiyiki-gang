@@ -1,0 +1,71 @@
+@page "/"
+@inherits CartPageBase
+<PageTitle>YIKI YIKI GANG</PageTitle>
+
+@{ var hasHero = Catalog.Banners.TryGetValue("hero", out var heroUrl); }
+<div class="hero">
+    @if (hasHero)
+    {
+        <div class="hero-bgwrap">
+            <img class="hbg" src="@heroUrl" alt="" />
+            <div class="hfg"><img class="hz" src="@heroUrl" alt="Yiki Yiki Gang streetwear" /></div>
+        </div>
+    }
+    <div class="hero-copy">
+        <h1>WE MOVE <em>TOGETHER.</em></h1>
+        <p class="hero-tag">LOYALTY. RESPECT. HUSTLE. FAMILY.</p>
+        <a class="hero-btn" href="shop">SHOP THE GANG <span>&rarr;</span></a>
+    </div>
+    @if (!hasHero)
+    {
+        <div class="hero-visual">
+            <svg class="lion" viewBox="0 0 400 440" fill="none" stroke="#f2a900" stroke-width="2" stroke-linejoin="round" aria-label="Lion emblem">
+                <path d="M200 20l40 40 50-20 10 55 50 20-25 50 30 45-40 35 5 55-55 5-30 45-35-25-35 25-30-45-55-5 5-55-40-35 30-45-25-50 50-20 10-55 50 20z" fill="#1a1204"/>
+                <path d="M200 90c-55 0-90 40-90 100 0 55 30 110 90 150 60-40 90-95 90-150 0-60-35-100-90-100z" fill="#241904"/>
+                <path d="M140 170l35 12-8 14-35-6zM260 170l-35 12 8 14 35-6z" fill="#f2a900"/>
+                <path d="M200 190v70M175 285c15 12 35 12 50 0M200 260l-18 14h36z"/>
+                <path d="M150 300c10 25 30 45 50 55 20-10 40-30 50-55" opacity=".5"/>
+            </svg>
+        </div>
+    }
+</div>
+
+<TrustStrip />
+<CategoryTiles />
+
+<section>
+    <h2>FEATURED</h2>
+    <div class="marquee">
+        <div class="track">
+            @for (var round = 0; round < 2; round++)
+            {
+                @foreach (var p in Featured) { <ProductCard Item="p" /> }
+            }
+        </div>
+    </div>
+    <p style="margin-top:28px"><a class="btn" href="shop">VIEW ALL PRODUCTS</a></p>
+</section>
+
+<Countdown />
+<SongTeaser />
+<Lookbook />
+<BrandVideo />
+
+<section>
+    <Story />
+</section>
+
+<ReviewsSection />
+<FaqSection />
+<Newsletter />
+
+@code {
+    private List<Product> Featured
+    {
+        get
+        {
+            var f = Catalog.All.Where(x => x.Tag is not null).ToList();
+            return f.Count >= 4 ? f : Catalog.All.Take(8).ToList();
+        }
+    }
+}

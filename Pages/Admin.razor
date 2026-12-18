@@ -1,0 +1,212 @@
+@page "/admin"
+@inherits CartPageBase
+@using Microsoft.AspNetCore.Components.Forms
+<PageTitle>Admin - YIKI YIKI GANG</PageTitle>
+
+@if (!Store.IsAdmin)
+{
+    <section class="page">
+        <h2>ADMIN LOGIN</h2>
+        <div class="form" style="max-width:420px">
+            <label>Password<input class="field" type="password" @bind="pw" @bind:event="oninput" /></label>
+            <button class="btn solid" @onclick="DoLogin">LOG IN</button>
+            @if (loginMsg != "") { <div class="err">@loginMsg</div> }
+            @if (Store.Error is not null) { <div class="err">@Store.Error</div> }
+        </div>
+    </section>
+}
+else
+{
+<section class="page admin">
+    <p style="text-align:right;margin:0"><button class="btn" @onclick="Store.LogoutAsync">LOG OUT</button></p>
+    <h2>ADMIN</h2>
+    <p class="note">Edit categories, products and photos here. Changes are saved in this browser only.</p>
+    @if (Store.Error is not null) { <div class="err">@Store.Error</div> }
+    @if (msg != "") { <div class="err">@msg</div> }
+
+    <h3>CATEGORIES</h3>
+    @foreach (var c in Catalog.Categories.ToList())
+    {
+        <div class="arow">
+            <input class="field" value="@c" @onchange='e => Rename(c, e.Value?.ToString())' />
+            <button class="btn" @onclick="() => DeleteCat(c)">DELETE</button>
+        </div>
+    }
+    <div class="arow">
+        <input class="field" placeholder="New category" @bind="newCat" @bind:event="oninput" />
+        <button class="btn solid" @onclick="AddCat">ADD CATEGORY</button>
+    </div>
+
+    <h3>PRODUCTS</h3>
+    @foreach (var p in Catalog.All.ToList())
+    {
+        <div class="prow">
+            <div class="thumb">@if (p.Image is not null) { <img src="@p.Image" alt="" /> } else { @p.Emoji }</div>
+            <div class="pf">
+                <input class="field" value="@p.Name" @onchange='e => Edit(p, "name", e.Value?.ToString())' />
+                <select class="field" value="@p.Category" @onchange='e => Edit(p, "cat", e.Value?.ToString())'>
+                    @foreach (var c in Catalog.Categories) { <option value="@c">@c</option> }
+                </select>
+                <input class="field" type="number" value="@p.Price" @onchange='e => Edit(p, "price", e.Value?.ToString())' />
+                <input class="field" placeholder="Tag (NEW, LIMITED...)" value="@(p.Tag ?? "")" @onchange='e => Edit(p, "tag", e.Value?.ToString())' />
+                <div class="prbtns">
+                    <label class="btn up">UPLOAD PHOTO<InputFile OnChange="e => UploadProduct(p, e)" accept="image/*" style="display:none" /></label>
+                    @if (p.Image is not null) { <button class="btn" @onclick="() => Put(p, p with { Image = null })">REMOVE PHOTO</button> }
+                    <button class="btn" @onclick="() => DeleteProduct(p)">DELETE PRODUCT</button>
+                </div>
+            </div>
+        </div>
+    }
+    <p style="margin-top:18px"><button class="btn solid" @onclick="AddProduct">ADD PRODUCT</button></p>
+
+    <h3>PAGE PHOTOS</h3>
+    @foreach (var s in Slots)
+    {
+        <div class="slot">
+            <div class="thumb">@if (Catalog.Banners.TryGetValue(s.Key, out var u)) { <img src="@u" alt="" /> } else { <span>No photo</span> }</div>
+            <div class="lbl">@s.Label</div>
+            <label class="btn up">UPLOAD<InputFile OnChange="e => UploadBanner(s.Key, e)" accept="image/*" style="display:none" /></label>
+            @if (Catalog.Banners.ContainsKey(s.Key)) { <button class="btn" @onclick="() => RemoveBanner(s.Key)">REMOVE</button> }
+            <PhotoControls Key="@s.Key" />
+        </div>
+    }
+
+    <AdminExtras />
+    <AdminMusic />
+    <AdminExtras2 />
+    <h3>RESET</h3>
+    @if (!askReset) { <button class="btn" @onclick="() => askReset = true">RESET EVERYTHING TO DEFAULT</button> }
+    else
+    {
+        <span class="note">This deletes your changes and photos. </span>
+        <button class="btn solid" @onclick="DoReset">YES, RESET</button>
+        <button class="btn" @onclick="() => askReset = false">CANCEL</button>
+    }
+</section>
+}
+
+@code {
+    private static readonly (string Key, string Label)[] Slots =
+    {
+        ("hero", "Home page photo (replaces the lion drawing)"),
+        ("shop", "Shop page banner"),
+        ("about", "About page banner"),
+        ("contact", "Contact page banner"),
+        ("cart", "Cart page banner"),
+        ("checkout", "Checkout page banner"),
+    };
+
+    private string newCat = "", msg = "";
+    private string pw = "", loginMsg = "";
+    private async Task DoLogin()
+    {
+        loginMsg = await Store.LoginAsync(pw) ? "" : "Wrong password.";
+        pw = "";
+    }
+    private bool askReset;
+
+    private async Task AddCat()
+    {
+        msg = "";
+        var n = newCat.Trim();
+        if (n == "" || Catalog.Categories.Contains(n)) { msg = "Enter a new category name."; return; }
+        Catalog.Categories.Add(n); newCat = "";
+        await Store.SaveAsync();
+    }
+
+    private async Task Rename(string old, string? value)
+    {
+        msg = "";
+        var n = (value ?? "").Trim();
+        if (n == "" || n == old || Catalog.Categories.Contains(n)) return;
+        var i = Catalog.Categories.IndexOf(old);
+        if (i < 0) return;
+        Catalog.Categories[i] = n;
+        for (var k = 0; k < Catalog.All.Count; k++)
+            if (Catalog.All[k].Category == old) Catalog.All[k] = Catalog.All[k] with { Category = n };
+        await Store.SaveAsync();
+    }
+
+    private async Task DeleteCat(string c)
+    {
+        msg = "";
+        if (Catalog.All.Any(p => p.Category == c)) { msg = $"\"{c}\" still has products. Move or delete them first."; return; }
+        Catalog.Categories.Remove(c);
+        await Store.SaveAsync();
+    }
+
+    private async Task Put(Product old, Product n)
+    {
+        var i = Catalog.All.FindIndex(x => x.Id == old.Id);
+        if (i >= 0) Catalog.All[i] = n;
+        await Store.SaveAsync();
+    }
+
+    private async Task Edit(Product p, string field, string? v)
+    {
+        v ??= "";
+        var n = field switch
+        {
+            "name" => p with { Name = v.Trim() == "" ? p.Name : v.Trim() },
+            "cat" => p with { Category = v },
+            "price" => decimal.TryParse(v, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var d) && d >= 0 ? p with { Price = d } : p,
+            "tag" => p with { Tag = v.Trim() == "" ? null : v.Trim().ToUpper() },
+            _ => p
+        };
+        await Put(p, n);
+    }
+
+    private async Task AddProduct()
+    {
+        var id = Catalog.All.Count == 0 ? 1 : Catalog.All.Max(x => x.Id) + 1;
+        Catalog.All.Add(new Product(id, "New product", Catalog.Categories.FirstOrDefault() ?? "Other", 10000, "\U0001F45C"));
+        await Store.SaveAsync();
+    }
+
+    private async Task DeleteProduct(Product p)
+    {
+        Catalog.All.RemoveAll(x => x.Id == p.Id);
+        await Store.SaveAsync();
+    }
+
+    private async Task<string?> ToDataUrl(InputFileChangeEventArgs e, int w, int h)
+    {
+        msg = "";
+        try
+        {
+            var f = await e.File.RequestImageFileAsync("image/jpeg", w, h);
+            using var s = f.OpenReadStream(3_000_000);
+            using var ms = new MemoryStream();
+            await s.CopyToAsync(ms);
+            return await Store.UploadAsync(ms.ToArray());
+        }
+        catch { msg = "Could not upload the photo. Check you are logged in and the server is running."; return null; }
+    }
+
+    private async Task UploadProduct(Product p, InputFileChangeEventArgs e)
+    {
+        var u = await ToDataUrl(e, 700, 700);
+        if (u is not null) await Put(p, p with { Image = u });
+    }
+
+    private async Task UploadBanner(string key, InputFileChangeEventArgs e)
+    {
+        var hero = key == "hero";
+        var u = await ToDataUrl(e, hero ? 1600 : 1400, hero ? 1600 : 1000);
+        if (u is null) return;
+        Catalog.Banners[key] = u;
+        await Store.SaveAsync();
+    }
+
+    private async Task RemoveBanner(string key)
+    {
+        Catalog.Banners.Remove(key);
+        await Store.SaveAsync();
+    }
+
+    private async Task DoReset()
+    {
+        askReset = false;
+        await Store.ResetAsync();
+    }
+}

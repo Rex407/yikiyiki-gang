@@ -1,0 +1,17 @@
+@inherits CartPageBase
+<section>
+    <h2>SHOP BY CATEGORY</h2>
+    <div class="cats">
+        @foreach (var c in Catalog.Categories)
+        {
+            var photo = Catalog.Banners.GetValueOrDefault("cat." + c);
+            <a class="cat" href="@("shop?cat=" + Uri.EscapeDataString(c))">
+                @if (!string.IsNullOrEmpty(photo)) { <img src="@photo" alt="@c" /> } else { <span class="ce">@Emoji(c)</span> }
+                <div class="cl"><span>@c.ToUpper()</span><span>&rarr;</span></div>
+            </a>
+        }
+    </div>
+</section>
+@code {
+    private static string Emoji(string c) => Catalog.All.FirstOrDefault(p => p.Category == c)?.Emoji ?? "\U0001F6CD";
+}

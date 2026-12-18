@@ -1,0 +1,21 @@
+<button class="btn" @onclick="() => open = true">SIZE GUIDE</button>
+@if (open)
+{
+    <div class="modal" @onclick="() => open = false">
+        <div class="mbox" @onclick:stopPropagation="true">
+            <button class="mx" @onclick="() => open = false" aria-label="Close">&times;</button>
+            <h2>SIZE GUIDE</h2>
+            <p class="note">T-shirts and hoodies. Measurements are approximate, in cm.</p>
+            <table>
+                <tr><th>SIZE</th><th>CHEST</th><th>LENGTH</th></tr>
+                <tr><td>S</td><td>96 - 101</td><td>69</td></tr>
+                <tr><td>M</td><td>102 - 107</td><td>71</td></tr>
+                <tr><td>L</td><td>108 - 113</td><td>73</td></tr>
+                <tr><td>XL</td><td>114 - 119</td><td>75</td></tr>
+                <tr><td>XXL</td><td>120 - 125</td><td>77</td></tr>
+            </table>
+            <p class="note">Caps are one size and adjustable. Not sure? Message us on WhatsApp and we will help you choose.</p>
+        </div>
+    </div>
+}
+@code { private bool open; }

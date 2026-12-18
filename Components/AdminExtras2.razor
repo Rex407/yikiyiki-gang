@@ -1,0 +1,63 @@
+@inherits CartPageBase
+
+<h3>DROP COUNTDOWN</h3>
+<div class="form" style="max-width:560px">
+    <label><span><input type="checkbox" checked="@Extras.CountdownOn" @onchange='e => SetS("set.cd.on", (bool)(e.Value ?? false) ? "1" : "0")' /> Show the countdown on the home page</span></label>
+    <label>Title<input class="field" value="@Extras.CountdownTitle" @onchange='e => SetS("set.cd.title", e.Value?.ToString())' /></label>
+    <label>Drop date and time<input class="field" type="datetime-local" value="@Extras.DropDate.ToString("yyyy-MM-ddTHH:mm")" @onchange='e => SetS("set.cd.date", e.Value?.ToString())' /></label>
+</div>
+
+<h3>BRAND VIDEO</h3>
+<div class="arow" style="max-width:760px">
+    <input class="field" placeholder="Paste a YouTube link or a direct .mp4 link" value="@Extras.VideoUrl" @onchange='e => SetS("set.video", e.Value?.ToString())' />
+</div>
+<p class="note">Leave it empty to hide the video section.</p>
+
+<h3>CUSTOMER REVIEWS</h3>
+<p class="note">Add only real reviews from real customers.</p>
+@{ var rl = Extras.Reviews; }
+@for (var i = 0; i < rl.Count; i++)
+{
+    var idx = i;
+    var r = rl[i];
+    <div class="arow" style="max-width:none">
+        <input class="field" style="max-width:200px;flex:none" value="@r.Name" @onchange='e => EditReview(idx, e.Value?.ToString(), null)' />
+        <input class="field" value="@r.Text" @onchange='e => EditReview(idx, null, e.Value?.ToString())' />
+        <button class="btn" @onclick="() => DelReview(idx)">DELETE</button>
+    </div>
+}
+<button class="btn solid" @onclick="AddReview">ADD REVIEW</button>
+
+<h3>FAQ</h3>
+@{ var fl = Extras.Faqs; }
+@for (var i = 0; i < fl.Count; i++)
+{
+    var idx = i;
+    var f = fl[i];
+    <div class="arow" style="max-width:none">
+        <input class="field" style="max-width:280px;flex:none" value="@f.Q" @onchange='e => EditFaq(idx, e.Value?.ToString(), null)' />
+        <input class="field" value="@f.A" @onchange='e => EditFaq(idx, null, e.Value?.ToString())' />
+        <button class="btn" @onclick="() => DelFaq(idx)">DELETE</button>
+    </div>
+}
+<button class="btn solid" @onclick="AddFaq">ADD QUESTION</button>
+
+@code {
+    private async Task SetS(string key, string? v) { Catalog.Banners[key] = (v ?? "").Trim(); await Store.SaveAsync(); }
+
+    private async Task EditReview(int i, string? name, string? text)
+    {
+        var l = Extras.Reviews; if (i >= l.Count) return;
+        l[i] = new Review(name ?? l[i].Name, text ?? l[i].Text); Extras.SetReviews(l); await Store.SaveAsync();
+    }
+    private async Task AddReview() { var l = Extras.Reviews; l.Add(new Review("Customer name", "What they said about us")); Extras.SetReviews(l); await Store.SaveAsync(); }
+    private async Task DelReview(int i) { var l = Extras.Reviews; if (i < l.Count) l.RemoveAt(i); Extras.SetReviews(l); await Store.SaveAsync(); }
+
+    private async Task EditFaq(int i, string? q, string? a)
+    {
+        var l = Extras.Faqs; if (i >= l.Count) return;
+        l[i] = new Faq(q ?? l[i].Q, a ?? l[i].A); Extras.SetFaqs(l); await Store.SaveAsync();
+    }
+    private async Task AddFaq() { var l = Extras.Faqs; l.Add(new Faq("New question", "Answer")); Extras.SetFaqs(l); await Store.SaveAsync(); }
+    private async Task DelFaq(int i) { var l = Extras.Faqs; if (i < l.Count) l.RemoveAt(i); Extras.SetFaqs(l); await Store.SaveAsync(); }
+}

@@ -1,0 +1,50 @@
+@page "/music"
+@inherits CartPageBase
+@inject NavigationManager Nav
+<PageTitle>Music - YIKI YIKI GANG</PageTitle>
+
+<section class="page music">
+    @if (!Song.Has)
+    {
+        <h2>MUSIC</h2>
+        <p class="lead">Our theme song is coming soon.</p>
+        <a class="btn" href="shop">SHOP THE GANG</a>
+    }
+    else
+    {
+        <div class="mwrap">
+            <div class="cover @(playing ? "spin" : "")">
+                @if (Song.Cover != "") { <img src="@Song.Cover" alt="@Song.Title cover" /> }
+                else { <div class="disc"><span>YYG</span></div> }
+            </div>
+            <div class="minfo">
+                <div class="kick">OFFICIAL THEME SONG</div>
+                <div class="mtitle">@Song.Title.ToUpper()</div>
+                <div class="by">YIKI YIKI GANG</div>
+                <div class="eq @(playing ? "on" : "")"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <audio controls preload="metadata" controlsList="nodownload" src="@Song.Audio"
+                       @onplay="() => playing = true" @onpause="() => playing = false" @onended="() => playing = false"></audio>
+                <p class="mdesc">@Song.Desc</p>
+                <div class="mbtns">
+                    @if (Song.ForSale)
+                    {
+                        <button class="btn solid" @onclick="Buy">@(added ? "ADDED TO CART" : "BUY THE SONG - " + Song.Price.Mk())</button>
+                        @if (added) { <a class="btn" href="cart">GO TO CART</a> }
+                    }
+                    <a class="btn" href="@ShareLink" target="_blank" rel="noopener">SHARE ON WHATSAPP</a>
+                </div>
+                @if (Song.ForSale) { <p class="note">Pay with Airtel Money or TNM Mpamba. After we confirm your payment, we send the MP3 to your WhatsApp.</p> }
+            </div>
+        </div>
+        <div class="trk">
+            <span>01</span><b>@Song.Title.ToUpper()</b><em>YIKI YIKI GANG</em>
+            <span class="gold">@(Song.ForSale ? Song.Price.Mk() : "LISTEN FREE")</span>
+        </div>
+    }
+</section>
+
+@code {
+    private bool playing, added;
+    private string ShareLink => "https://wa.me/?text=" + Uri.EscapeDataString($"Listen to {Song.Title} by Yiki Yiki Gang: {Nav.BaseUri}music");
+    private async Task Buy() { await Cart.AddAsync(Song.SongId); added = true; }
+}
