@@ -1,6 +1,7 @@
 @page "/music"
 @inherits CartPageBase
 @inject NavigationManager Nav
+@inject StatsService Stats
 <PageTitle>Music - YIKI YIKI GANG</PageTitle>
 
 <section class="page music">
@@ -21,9 +22,10 @@
                 <div class="kick">OFFICIAL THEME SONG</div>
                 <div class="mtitle">@Song.Title.ToUpper()</div>
                 <div class="by">YIKI YIKI GANG</div>
+                <div class="sstats"><div><b>@Stats.Current.Plays.ToString("N0")</b><span>LISTENS</span></div><div><b>@Stats.Current.Downloads.ToString("N0")</b><span>DOWNLOADS</span></div></div>
                 <div class="eq @(playing ? "on" : "")"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
                 <audio controls preload="metadata" controlsList="nodownload" src="@Song.Audio"
-                       @onplay="() => playing = true" @onpause="() => playing = false" @onended="() => playing = false"></audio>
+                       @onplay="OnPlay" @onpause="() => playing = false" @onended="() => playing = false"></audio>
                 <p class="mdesc">@Song.Desc</p>
                 <div class="mbtns">
                     @if (Song.ForSale)
@@ -45,7 +47,15 @@
 </section>
 
 @code {
-    private bool playing, added;
+    private bool playing, added, counted;
+
+    protected override async Task OnInitializedAsync() => await Stats.LoadAsync();
+
+    private async Task OnPlay()
+    {
+        playing = true;
+        if (!counted) { counted = true; await Stats.PlayAsync(); }
+    }
     private string ShareLink => "https://wa.me/?text=" + Uri.EscapeDataString($"Listen to {Song.Title} by Yiki Yiki Gang: {Nav.BaseUri}music");
     private async Task Buy() { await Cart.AddAsync(Song.SongId); added = true; }
 }

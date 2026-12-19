@@ -1,0 +1,27 @@
+@inject StatsService Stats
+<div class="form" style="max-width:640px;margin-bottom:18px">
+    <div class="note">LISTENS: <b class="gold">@Stats.Current.Plays.ToString("N0")</b> (counted automatically) &nbsp;&nbsp; DOWNLOADS: <b class="gold">@Stats.Current.Downloads.ToString("N0")</b></div>
+    <div class="arow">
+        <input class="field" type="number" min="0" @bind="value" />
+        <button class="btn solid" @onclick="Save">SET DOWNLOADS</button>
+        <button class="btn" @onclick="AddOne">+1 SENT</button>
+    </div>
+    @if (msg != "") { <div class="err">@msg</div> }
+    <p class="note">Each time you send the song to a customer after payment, tap +1 SENT. Keep the number honest.</p>
+</div>
+@code {
+    private int value;
+    private string msg = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Stats.LoadAsync();
+        value = Stats.Current.Downloads;
+    }
+    private async Task Save()
+    {
+        msg = await Stats.SetDownloadsAsync(value) ? "" : "Could not save. Are you logged in and is the server running?";
+        value = Stats.Current.Downloads;
+    }
+    private async Task AddOne() { value = Stats.Current.Downloads + 1; await Save(); }
+}

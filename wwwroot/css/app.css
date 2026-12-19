@@ -376,3 +376,8 @@ header nav{grid-column:3;justify-self:end}
 .lbc{position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:12px;letter-spacing:.2em;color:#d9d3c7}
 @keyframes yyglb{from{opacity:0}to{opacity:1}}
 @media(max-width:600px){.lbn{width:40px;height:40px}.lbn.prev{left:8px}.lbn.next{right:8px}}
+/* yygstats */
+.sstats{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 18px}
+.sstats div{padding:10px 18px;border:1px solid var(--line);border-radius:12px;background:#0e0e0e;min-width:120px}
+.sstats b{display:block;font-size:26px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.sstats span{font-size:10px;letter-spacing:.22em;color:var(--muted)}

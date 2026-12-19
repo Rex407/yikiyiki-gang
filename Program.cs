@@ -10,4 +10,5 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(Api.Base) });
 builder.Services.AddScoped<CartService>();
 builder.Services.AddScoped<StoreService>();
+builder.Services.AddScoped<StatsService>();
 await builder.Build().RunAsync();
