@@ -346,3 +346,12 @@ textarea.field{resize:vertical;font-family:inherit}
 .hsocial{margin:0 22px 0 auto}
 .fsocial{justify-content:center}
 @media(max-width:700px){.hsocial{margin:0 0 0 auto}.sicon{width:32px;height:32px}}
+/* yygcenter */
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:16px}
+header .logo{grid-column:1;justify-self:start}
+header .hsocial{grid-column:2;margin:0;justify-self:center}
+header nav{grid-column:3;justify-self:end}
+@media(max-width:1000px){
+ header{row-gap:10px}
+ header nav{grid-column:1/-1;justify-self:stretch;width:100%;justify-content:space-between;gap:12px;font-size:11px}
+}
