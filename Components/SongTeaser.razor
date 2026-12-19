@@ -12,5 +12,15 @@
                 <span class="btn solid">LISTEN NOW &rarr;</span>
             </div>
         </a>
+        @if (Credit)
+        {
+            <p class="credit">
+                Produced by DJ Wimbe at WMRC Entertainment, featuring Ju Swagg and Gonty, and played on Radio 2 FM by DJ Mike C.
+                <a class="gold" href="music">Read the thank-you &rarr;</a>
+            </p>
+        }
     </section>
+}
+@code {
+    [Parameter] public bool Credit { get; set; }
 }

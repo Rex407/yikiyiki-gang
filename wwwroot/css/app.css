@@ -326,3 +326,14 @@ audio{width:100%;max-width:560px;display:block;color-scheme:dark;margin-bottom:1
 textarea.field{resize:vertical;font-family:inherit}
 @media(max-width:800px){.mwrap{grid-template-columns:1fr}.cover{max-width:380px}.teaser{grid-template-columns:1fr}.tcover{max-width:240px}.trk{grid-template-columns:36px 1fr auto}.trk em{display:none}}
 @media(prefers-reduced-motion:reduce){.cover.spin .disc,.eq.on i{animation:none}}
+/* yygcredit */
+.credit{margin:22px 0 0;font-size:13px;letter-spacing:.06em;line-height:1.8;color:var(--muted);max-width:760px}
+.credit a{margin-left:6px;font-weight:700;white-space:nowrap}
+/* yygthanks */
+.thanks{margin-top:54px;padding:34px;border:1px solid var(--line);border-left:3px solid var(--gold);background:linear-gradient(135deg,#121212,#0b0b0b)}
+.thanks h2{margin-bottom:14px}
+.tintro{font-size:clamp(18px,2.2vw,26px);font-weight:700;line-height:1.4;max-width:760px;margin:0 0 26px}
+.role{display:block;margin-top:6px;font-size:10px;font-weight:700;letter-spacing:.2em;color:var(--muted)}
+.tclose{margin:28px 0 0;line-height:1.9;color:#d0cabd;max-width:760px}
+.tclose b{color:var(--gold);letter-spacing:.18em}
+@media(max-width:600px){.thanks{padding:22px}}
