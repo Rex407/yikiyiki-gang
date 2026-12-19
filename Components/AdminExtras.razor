@@ -28,7 +28,7 @@
     <div class="slot">
         <div class="thumb">@if (Catalog.Banners.TryGetValue(key, out var u)) { <img src="@u" alt="" /> } else { <span>No photo</span> }</div>
         <div class="lbl">Lookbook photo @n @(n == 1 ? "(shown large)" : "")</div>
-        <label class="btn up">UPLOAD<InputFile OnChange="e => Upload(key, e, 1000, 1000)" accept="image/*" style="display:none" /></label>
+        <label class="btn up">UPLOAD<InputFile OnChange="e => Upload(key, e, 1600, 1600)" accept="image/*" style="display:none" /></label>
         @if (Catalog.Banners.ContainsKey(key)) { <button class="btn" @onclick="() => Remove(key)">REMOVE</button> }
     </div>
 }

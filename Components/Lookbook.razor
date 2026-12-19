@@ -1,15 +1,55 @@
 @inherits CartPageBase
-@if (Photos.Count > 0)
+@{ var photos = Photos; }
+@if (photos.Count > 0)
 {
     <section>
         <h2>THE LOOKBOOK</h2>
         <div class="looks">
-            @foreach (var u in Photos) { <div class="look"><img src="@u" alt="Yiki Yiki Gang lookbook" loading="lazy" /></div> }
+            @for (var i = 0; i < photos.Count; i++)
+            {
+                var n = i;
+                <button class="look" @onclick="() => Open(n)" aria-label="@("View photo " + (n + 1))">
+                    <img src="@photos[n]" alt="Yiki Yiki Gang lookbook" loading="lazy" />
+                </button>
+            }
         </div>
     </section>
+    @if (current >= 0 && current < photos.Count)
+    {
+        <div class="lb" tabindex="0" @ref="box" @onclick="Close" @onkeydown="Key">
+            <button class="lbx" @onclick="Close" aria-label="Close">&times;</button>
+            @if (photos.Count > 1)
+            {
+                <button class="lbn prev" @onclick="Prev" @onclick:stopPropagation="true" aria-label="Previous photo">&lsaquo;</button>
+                <button class="lbn next" @onclick="Next" @onclick:stopPropagation="true" aria-label="Next photo">&rsaquo;</button>
+                <div class="lbc">@(current + 1) / @photos.Count</div>
+            }
+            <img src="@photos[current]" alt="Yiki Yiki Gang lookbook" @onclick:stopPropagation="true" />
+        </div>
+    }
 }
 @code {
+    private ElementReference box;
+    private int current = -1;
+    private bool focusPending;
+
     private List<string> Photos => Enumerable.Range(1, 6)
         .Select(i => Catalog.Banners.GetValueOrDefault("look." + i))
         .Where(x => !string.IsNullOrEmpty(x)).Select(x => x!).ToList();
+
+    private void Open(int i) { current = i; focusPending = true; }
+    private void Close() => current = -1;
+    private void Next() { var c = Photos.Count; if (c > 0) current = (current + 1) % c; }
+    private void Prev() { var c = Photos.Count; if (c > 0) current = (current - 1 + c) % c; }
+    private void Key(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") Close();
+        else if (e.Key == "ArrowRight") Next();
+        else if (e.Key == "ArrowLeft") Prev();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusPending) { focusPending = false; try { await box.FocusAsync(); } catch { } }
+    }
 }
