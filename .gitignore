@@ -7,3 +7,5 @@ obj/
 .env
 .env.*
 !.env.example
+
+server/appsettings.json
