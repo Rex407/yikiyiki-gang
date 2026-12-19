@@ -337,3 +337,12 @@ textarea.field{resize:vertical;font-family:inherit}
 .tclose{margin:28px 0 0;line-height:1.9;color:#d0cabd;max-width:760px}
 .tclose b{color:var(--gold);letter-spacing:.18em}
 @media(max-width:600px){.thanks{padding:22px}}
+/* yygsocial */
+.socials{display:flex;align-items:center;gap:4px}
+.sicon{display:grid;place-items:center;width:36px;height:36px;color:#d9d3c7;transition:color .2s,transform .2s}
+.sicon svg{width:20px;height:20px;display:block}
+.sicon:hover{color:var(--gold);transform:translateY(-2px)}
+.sicon:not([href]){cursor:default}
+.hsocial{margin:0 22px 0 auto}
+.fsocial{justify-content:center}
+@media(max-width:700px){.hsocial{margin:0 0 0 auto}.sicon{width:32px;height:32px}}

@@ -7,6 +7,7 @@
 @if (Social.Announcement != "") { <div class="announce">@Social.Announcement</div> }
 <header>
     <a href="" class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="#f2a900"><path d="M3 18l-1-11 5 4 5-7 5 7 5-4-1 11z"/></svg>Y<span>YG</span></a>
+    <SocialIcons Class="hsocial" />
     <nav>
         <NavLink href="" Match="NavLinkMatch.All">HOME</NavLink>
         <NavLink href="shop">SHOP</NavLink>
@@ -28,7 +29,7 @@
 </main>
 <footer>
     <span>&copy; 2026 YIKI YIKI GANG</span>
-    <span class="social">@foreach (var l in Social.Links) { <a href="@l.Url" target="_blank" rel="noopener">@l.Name</a> }</span>
+    <SocialIcons Class="fsocial" />
     <span>LOYALTY. RESPECT. HUSTLE. FAMILY.</span>
 </footer>
 <a class="wa" href="@WaLink" target="_blank" rel="noopener" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">

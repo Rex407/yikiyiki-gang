@@ -1,0 +1,18 @@
+<div class="socials @Class">
+    @foreach (var s in Items)
+    {
+        if (s.Url == "" && !SocialMore.ShowEmpty) { continue; }
+        <a class="sicon" href="@(s.Url == "" ? null : s.Url)" target="_blank" rel="noopener" aria-label="@s.Name" title="@s.Name">@((MarkupString)s.Svg)</a>
+    }
+</div>
+@code {
+    [Parameter] public string Class { get; set; } = "";
+
+    private static readonly (string Name, string Url, string Svg)[] Items =
+    {
+        ("Facebook", Social.Facebook, SocialSvg.Facebook),
+        ("Instagram", Social.Instagram, SocialSvg.Instagram),
+        ("X", SocialMore.X, SocialSvg.X),
+        ("Threads", SocialMore.Threads, SocialSvg.Threads),
+    };
+}
