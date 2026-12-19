@@ -12,9 +12,9 @@ public static class Money
 // Change these to your real numbers
 public static class ShopInfo
 {
-    public const string Airtel = "0999 000 000";
-    public const string Mpamba = "0888 000 000";
-    public const string WhatsApp = "265999000000";
+    public const string Airtel = "0994406584";
+    public const string Mpamba = "0884608424";
+    public const string WhatsApp = "265994406584";
     public const string Email = "hello@yikiyikigang.com";
 }
 
