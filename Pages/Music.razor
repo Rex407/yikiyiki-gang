@@ -2,6 +2,7 @@
 @inherits CartPageBase
 @inject NavigationManager Nav
 @inject StatsService Stats
+@inject HttpClient Http
 <PageTitle>Music - YIKI YIKI GANG</PageTitle>
 
 <section class="page music">
@@ -33,6 +34,7 @@
                         <button class="btn solid" @onclick="Buy">@(added ? "ADDED TO CART" : "BUY THE SONG - " + Song.Price.Mk())</button>
                         @if (added) { <a class="btn" href="cart">GO TO CART</a> }
                     }
+                    @if (Song.FreeDownload) { <a class="btn solid" href="@DownloadUrl" download @onclick="OnDownload">DOWNLOAD MP3</a> }
                     <a class="btn" href="@ShareLink" target="_blank" rel="noopener">SHARE ON WHATSAPP</a>
                 </div>
                 @if (Song.ForSale) { <p class="note">Pay with Airtel Money or TNM Mpamba. After we confirm your payment, we send the MP3 to your WhatsApp.</p> }
@@ -48,6 +50,14 @@
 
 @code {
     private bool playing, added, counted;
+
+    private string DownloadUrl => new Uri(Http.BaseAddress!, "api/download").ToString();
+
+    private async Task OnDownload()
+    {
+        await Task.Delay(2000);
+        await Stats.LoadAsync();
+    }
 
     protected override async Task OnInitializedAsync() => await Stats.LoadAsync();
 

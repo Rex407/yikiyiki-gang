@@ -208,5 +208,54 @@ app.MapPut("/api/stats/downloads", async Task<IResult> (HttpRequest req) =>
     return Results.Json(await StatsJson(cmd));
 });
 
+var lastDl = new ConcurrentDictionary<string, DateTime>();
+
+app.MapGet("/api/download", async Task<IResult> (HttpContext ctx, IMemoryCache cache) =>
+{
+    await using var c = await Db();
+    string? json;
+    await using (var q = Cmd(c, "SELECT v FROM kv WHERE k = 'store'")) json = await q.ExecuteScalarAsync() as string;
+    if (json is null) return Results.NotFound();
+
+    string? url = null, title = null, free = null;
+    try
+    {
+        using var d = JsonDocument.Parse(json);
+        if (d.RootElement.TryGetProperty("Banners", out var b))
+        {
+            if (b.TryGetProperty("set.song.audio", out var a)) url = a.GetString();
+            if (b.TryGetProperty("set.song.title", out var t)) title = t.GetString();
+            if (b.TryGetProperty("set.song.free", out var f)) free = f.GetString();
+        }
+    }
+    catch { }
+    if (string.IsNullOrEmpty(url) || free == "0") return Results.NotFound();
+    var name = url[(url.LastIndexOf('/') + 1)..];
+    if (!Regex.IsMatch(name, @"^[a-f0-9]{32}\.mp3$")) return Results.NotFound();
+
+    if (!cache.TryGetValue(name, out (string Type, byte[] Data) item))
+    {
+        await using var cmd = Cmd(c, "SELECT ctype, data FROM uploads WHERE name = $1", name);
+        await using var r = await cmd.ExecuteReaderAsync();
+        if (!await r.ReadAsync()) return Results.NotFound();
+        item = (r.GetString(0), (byte[])r[1]);
+        if (item.Data.Length < 8_000_000)
+            cache.Set(name, item, new MemoryCacheEntryOptions { SlidingExpiration = TimeSpan.FromMinutes(30) });
+    }
+
+    var ip = ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+    var now = DateTime.UtcNow;
+    var range = ctx.Request.Headers["Range"].ToString();
+    if ((range == "" || range.StartsWith("bytes=0-")) && (!lastDl.TryGetValue(ip, out var last) || now - last > TimeSpan.FromHours(1)))
+    {
+        lastDl[ip] = now;
+        await using var up = Cmd(c, "UPDATE stats SET downloads = downloads + 1 WHERE id = 1");
+        await up.ExecuteNonQueryAsync();
+    }
+
+    var safe = Regex.Replace(title ?? "Yiki Yiki", @"[^\w\- ]", "").Trim();
+    if (safe == "") safe = "Yiki Yiki";
+    return Results.File(item.Data, item.Type, $"{safe} - Yiki Yiki Gang.mp3", enableRangeProcessing: true);
+});
 app.MapFallbackToFile("index.html", staticOptions);
 app.Run();

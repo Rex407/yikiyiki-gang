@@ -3,13 +3,16 @@
 
 <h3>MUSIC - THEME SONG</h3>
 <AdminStats />
-<p class="note">Upload your MP3 and set a price. Tip: to sell the full song, upload a 30 to 60 second preview here, and send the full MP3 on WhatsApp after payment.</p>
+<p class="note">Free song: upload the full MP3 and leave the box unticked. Paid song: upload a 30 to 60 second preview here (it plays for everyone), tick the box, and send the full MP3 on WhatsApp after payment.</p>
 @if (msg != "") { <div class="err">@msg</div> }
 @if (busy) { <p class="note">Uploading, please wait...</p> }
 <div class="form" style="max-width:640px">
     <label>Song title<input class="field" value="@Song.Title" @onchange='e => Set("set.song.title", e.Value?.ToString())' /></label>
     <label>Description<textarea class="field" rows="3" value="@Song.Desc" @onchange='e => Set("set.song.desc", e.Value?.ToString())'></textarea></label>
-    <label>Price in MK (0 = listen only, no buy button)<input class="field" type="number" min="0" value="@Song.Price" @onchange='e => Set("set.song.price", e.Value?.ToString())' /></label>
+    <label class="chk"><input type="checkbox" checked="@Song.Paid" @onchange='e => SetPaid((bool)(e.Value ?? false))' /> People must PAY for this song (leave unticked for a free download)</label>
+    <label>Price in MK (used only when the box above is ticked)<input class="field" type="number" min="0" value="@Song.Price" @onchange='e => Set("set.song.price", e.Value?.ToString())' /></label>
+    <label>File name people get when they download (.mp3 is added)<input class="field" value="@Song.FileName" @onchange='e => Set("set.song.filename", e.Value?.ToString())' /></label>
+    @if (Song.Paid && Song.Price <= 0) { <div class="err">Set a price above 0, or people will not be able to buy the song.</div> }
 </div>
 <div class="slot">
     <div class="thumb"><span>@(Song.Has ? "MP3 ready" : "No MP3")</span></div>
@@ -30,11 +33,12 @@
     private bool busy;
 
     private async Task Set(string key, string? v) { Catalog.Banners[key] = (v ?? "").Trim(); await Sync(); }
+    private async Task SetPaid(bool on) { Catalog.Banners["set.song.paid"] = on ? "1" : "0"; await Sync(); }
 
     private async Task Sync()
     {
         Catalog.All.RemoveAll(x => x.Id == Song.SongId);
-        if (Song.Has && Song.Price > 0)
+        if (Song.Has && Song.Paid && Song.Price > 0)
         {
             if (!Catalog.Categories.Contains("Music")) Catalog.Categories.Add("Music");
             Catalog.All.Add(new Product(Song.SongId, Song.Title + " (MP3 song)", "Music", Song.Price, "\U0001F3B5", "NEW", Song.Cover == "" ? null : Song.Cover));
