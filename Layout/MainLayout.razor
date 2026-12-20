@@ -5,18 +5,27 @@
 @inject NavigationManager Nav
 
 @if (Social.Announcement != "") { <div class="announce">@Social.Announcement</div> }
-<header>
+<header class="@(menuOpen ? "menu-open" : "")">
     <a href="" class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="#f2a900"><path d="M3 18l-1-11 5 4 5-7 5 7 5-4-1 11z"/></svg>Y<span>YG</span></a>
     <SocialIcons Class="hsocial" />
-    <nav>
+    <nav class="@(menuOpen ? "open" : "")" @onclick="CloseMenu">
         <NavLink href="" Match="NavLinkMatch.All">HOME</NavLink>
         <NavLink href="shop">SHOP</NavLink>
         <NavLink href="about">ABOUT</NavLink>
         <NavLink href="music">MUSIC</NavLink>
         <NavLink href="contact">CONTACT</NavLink>
         <NavLink class="cartbtn" href="cart">CART<b>@Cart.Count</b></NavLink>
+        <SocialIcons Class="msocial" />
     </nav>
+    <NavLink class="mcart" href="cart" aria-label="Cart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        @if (Cart.Count > 0) { <b>@Cart.Count</b> }
+    </NavLink>
+    <button class="burger @(menuOpen ? "on" : "")" @onclick="ToggleMenu" aria-label="Menu" aria-expanded="@(menuOpen ? "true" : "false")">
+        <span></span><span></span><span></span>
+    </button>
 </header>
+<div class="navshade @(menuOpen ? "open" : "")" @onclick="CloseMenu"></div>
 <main>
     @if (BannerUrl is not null)
     {
@@ -37,6 +46,10 @@
 </a>
 
 @code {
+    private bool menuOpen;
+    private void ToggleMenu() => menuOpen = !menuOpen;
+    private void CloseMenu() => menuOpen = false;
+
     private string WaLink => "https://wa.me/" + ShopInfo.WhatsApp + "?text=" + Uri.EscapeDataString("Hello Yiki Yiki Gang, I have a question.");
 
     private string PageKey
@@ -58,7 +71,7 @@
         await Store.InitAsync();
         await Cart.InitAsync();
     }
-    private void OnLocation(object? s, LocationChangedEventArgs e) => InvokeAsync(StateHasChanged);
+    private void OnLocation(object? s, LocationChangedEventArgs e) { menuOpen = false; InvokeAsync(StateHasChanged); }
     private void Refresh() => InvokeAsync(StateHasChanged);
     public void Dispose() { Cart.Changed -= Refresh; Store.Changed -= Refresh; Nav.LocationChanged -= OnLocation; }
 }
