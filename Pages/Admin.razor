@@ -88,7 +88,8 @@ else
 @code {
     private static readonly (string Key, string Label)[] Slots =
     {
-        ("hero", "Home page photo (replaces the lion drawing)"),
+        ("hero", "Home page photo for computers (replaces the lion drawing)"),
+        ("hero.mobile", "Home page photo for phones (tall, portrait)"),
         ("shop", "Shop page banner"),
         ("about", "About page banner"),
         ("contact", "Contact page banner"),
@@ -191,7 +192,7 @@ else
 
     private async Task UploadBanner(string key, InputFileChangeEventArgs e)
     {
-        var hero = key == "hero";
+        var hero = key == "hero" || key == "hero.mobile";
         var u = await ToDataUrl(e, hero ? 1600 : 1400, hero ? 1600 : 1000);
         if (u is null) return;
         Catalog.Banners[key] = u;

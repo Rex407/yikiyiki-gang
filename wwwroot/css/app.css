@@ -427,3 +427,11 @@ body{overflow-x:clip}
  section,footer,header{padding-left:max(5vw,calc((100vw - 1400px) / 2));padding-right:max(5vw,calc((100vw - 1400px) / 2))}
  .banner{margin-left:max(5vw,calc((100vw - 1400px) / 2));margin-right:max(5vw,calc((100vw - 1400px) / 2))}
 }
+/* yygmhero */
+.hfg picture,.hero-bgwrap picture{display:contents}
+@media(max-width:900px){
+ .hfg{left:0 !important;right:0 !important;top:0 !important;bottom:0 !important;width:100% !important}
+ .hero-bgwrap:not(.hasm) .hfg{bottom:30% !important}
+ .hero-bgwrap.hasm .hz{width:100%;height:100%;max-width:none;object-fit:cover;-webkit-mask-image:none;mask-image:none}
+ .hero-bgwrap.hasm .hbg{display:none}
+}

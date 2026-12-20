@@ -2,13 +2,13 @@
 @inherits CartPageBase
 <PageTitle>YIKI YIKI GANG</PageTitle>
 
-@{ var hasHero = Catalog.Banners.TryGetValue("hero", out var heroUrl); }
+@{ var heroUrl = Catalog.Banners.GetValueOrDefault("hero") ?? ""; var mobileUrl = Catalog.Banners.GetValueOrDefault("hero.mobile") ?? ""; if (heroUrl == "") heroUrl = mobileUrl; var hasHero = heroUrl != ""; }
 <div class="hero">
     @if (hasHero)
     {
-        <div class="hero-bgwrap">
-            <img class="hbg" src="@heroUrl" alt="" />
-            <div class="hfg"><img class="hz" src="@heroUrl" alt="Yiki Yiki Gang streetwear" /></div>
+        <div class="hero-bgwrap @(mobileUrl != "" ? "hasm" : "")">
+            <picture>@if (mobileUrl != "") { <source media="(max-width:900px)" srcset="@mobileUrl" /> }<img class="hbg" src="@heroUrl" alt="" /></picture>
+            <div class="hfg"><picture>@if (mobileUrl != "") { <source media="(max-width:900px)" srcset="@mobileUrl" /> }<img class="hz" src="@heroUrl" alt="Yiki Yiki Gang streetwear" /></picture></div>
         </div>
     }
     <div class="hero-copy">
