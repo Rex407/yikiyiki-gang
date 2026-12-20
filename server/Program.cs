@@ -93,7 +93,17 @@ await using (var c = await Db())
 app.UseResponseCompression();
 app.UseCors();
 app.UseDefaultFiles();
-app.UseStaticFiles(new StaticFileOptions { ServeUnknownFileTypes = true });
+var staticOptions = new StaticFileOptions
+{
+    ServeUnknownFileTypes = true,
+    OnPrepareResponse = ctx =>
+    {
+        // files with a fingerprint in their name never change; everything else is re-checked every time
+        var fingerprinted = Regex.IsMatch(ctx.File.Name, @"\.(?=[a-z0-9]*\d)[a-z0-9]{10}\.[a-z0-9]+$");
+        ctx.Context.Response.Headers.CacheControl = fingerprinted ? "public, max-age=31536000, immutable" : "no-cache";
+    }
+};
+app.UseStaticFiles(staticOptions);
 
 app.MapGet("/api/store", async Task<IResult> () =>
 {
@@ -198,5 +208,5 @@ app.MapPut("/api/stats/downloads", async Task<IResult> (HttpRequest req) =>
     return Results.Json(await StatsJson(cmd));
 });
 
-app.MapFallbackToFile("index.html");
+app.MapFallbackToFile("index.html", staticOptions);
 app.Run();
